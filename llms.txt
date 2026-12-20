@@ -1,0 +1,128 @@
+# LightLab
+
+> LightLab is a static browser laboratory (WebGL2 + Three.js) for optical vortex knots and the Poincaré homology sphere. It renders six specimens with ten toggleable dimensions, computes real curve–plane intersections and invariants, exposes a deterministic agent/API surface, and ships an arXiv-style concept paper. No backend, model, or network calls.
+
+Version: 1.0.0 · Release date: 2026-12-20 · Code: MIT · Paper/figures: CC BY 4.0
+
+## Start here
+
+- [README.md](./README.md): features, quick start, controls, performance, limits, project structure.
+- [paper.html](./paper.html): concept paper (abstract, method, checks, experiments, evaluation plan, limitations, references).
+- [public/paper/LightLab.tex](./public/paper/LightLab.tex): LaTeX source for the paper.
+- [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md): modules, state, renderer, auto quality, build.
+- [docs/EXPERIMENTS.md](./docs/EXPERIMENTS.md): five experiment protocols and classroom prompts.
+- [docs/AGENT.md](./docs/AGENT.md): full command and API reference, archive schema, replay.
+- [PLAN.md](./PLAN.md): the 14-step build plan and deliberate limits.
+
+## Run and verify
+
+```bash
+npm install
+npm run dev       # Vite dev server on 0.0.0.0:3000
+npm test          # 33 headless checks (math core + agent parser); alias: npm run check
+npm run build     # static build in dist/ (index.html + paper.html)
+npm run preview   # serve dist/ on 0.0.0.0:4173
+```
+
+Deep links (static hosting): `./index.html?subject=poincare&w=1&quality=high&palette=3&play=0` (`subject`, `palette` 1–6, `quality`, `target` 24–360, `w=1`, `play=0`).
+
+## Specimens
+
+| id | name | symbol | kind | computed checks |
+| --- | --- | --- | --- | --- |
+| trefoil | Trefoil | T(2,3) | knot | 3 projected crossings, writhe ≈ −3.38, curvature 929.5°, 6 slice zeros at z=0 |
+| cinquefoil | Cinquefoil | T(2,5) | knot | 5 crossings, writhe ≈ −6.53, curvature 1576.4°, 10 slice zeros at z=0 |
+| t34 | Fiber knot | T(3,4) / 8₁₉ | knot | 8 crossings, writhe ≈ −8.44, curvature 1268.8°, 8 slice zeros at z=0 |
+| figure8 | Figure-eight | 4₁ | knot | 4 crossings, writhe ≈ +0.08, curvature 1188.4°, 8 slice zeros at z=0 |
+| hopf | Hopf link | L2a1 | link | 2 components, 2 crossings, linking ≈ 1.001, curvature 718.3°, 4 slice zeros at z=0 |
+| poincare | Poincaré homology sphere | S³/I* | manifold | |I*|=120, H₁=0, Vol=π²/60≈0.16449, 600-cell 120 vertices/720 edges/600 cells, degree 12, 26×120=3120 geodesic images |
+
+Aliases accepted by the agent and deep links: `T(2,3)`, `5_1`, `T(3,4)`, `8_19`, `4_1`, `L2a1`, `S³/I*`, `poincare`, `poincaré`, `figure eight`, `homology sphere`, etc. Diacritics, spaces, hyphens, and underscores are ignored.
+
+## Ten dimensions
+
+| id | symbol | effect | Poincaré |
+| --- | --- | --- | --- |
+| x, y, z | X Y Z | Project/flatten along that axis (collapse scale). | yes |
+| w | W | 4D lift of curve + X–W rotation; Poincaré: 4D rotation of 600-cell and geodesics | yes |
+| t | T | Runs or freezes the flow clock. | yes |
+| phase | φ | Phase-slice plane with pinned complex field and zero markers; zero count/charge readout. | no |
+| polarization | S | Instanced rotating rings on tangent frames (schematic). | no |
+| spectrum | λ | Three dispersion ghosts + spectrum-coloured particles. | no |
+| oam | ℓ | Three helical strands winding by index ℓ (schematic). | no |
+| topology | τ | Knots: flowing caustic veil. Poincaré: 600-cell skeleton + dodecahedron proxy + geodesics. | yes |
+
+Default active switches: 7/10 for vortex specimens; Poincaré opens with X, Y, Z, T, topology on and W off (5/6 applicable). Phase, polarization, spectrum, and OAM are rejected for Poincaré by both UI and agent.
+
+## Parameters
+
+- `flow` 0–2 (step 0.01), default 1 — time scale. Both modes.
+- `turbulence` 0–1, default 0.22 — particle/veil curl; geodesic wobble in Poincaré. Both modes.
+- `lift` 0–0.9, default 0.5 — W lift amplitude. Vortex only (rejected on Poincaré).
+- `sliceZ` −1.3–1.3, default 0 — phase plane height. Alias `slice`. Vortex only.
+- `oam` 1–6 integer, default 3 — OAM winding. Alias `ell`/`l`. Vortex only.
+- `bloom` 0–1.8, default 1 — glow strength. Both modes.
+- `palette` 0-based internally (state), 1–6 or name in commands/API: 1 ion (Ion aurora), 2 solar (Solar bloom), 3 abyss (Abyssal jade), 4 rose (Rose quartz), 5 ember (Ember glass), 6 ice (Monochrome ice).
+- `autoOrbit` boolean, default true. `quality`: auto|ultra|high|balanced|battery, default auto. `targetFps`: 24–360, default 120.
+
+## Agent commands (deterministic, no LLM, semicolon-separated)
+
+```text
+open <specimen>                      # also: show, switch, load; bare specimen name works
+on|off|toggle <dimension>            # aliases: enable/show, disable/hide
+set <key> <value>                    # params, palette, quality, target, orbit, playing, or dimension on/off
+play | pause                         # aliases: run/start, stop/freeze; play turns T on
+orbit [on|off]
+measure                              # recompute and log current measurements
+scan                                 # 21 cuts, z=-1.05..+1.05, 115 ms steps; vortex only; async; restores start z
+snapshot                             # download lightlab-<specimen>-<time>.json and return data
+reset                                # defaults for current specimen, play on, clock reset
+status                               # specimen, applicable active dimensions, quality, palette, slice z, flow
+help | guide | paper                 # command list, quick guide modal, paper page
+```
+
+Unknown input or inapplicable controls return a specific error (`ok: false`). Example: `open poincare; on w; set quality high; measure` succeeds; `on phase` on Poincaré fails with "Phase applies to vortex specimens only...".
+
+## `window.lightlab` API
+
+- `version` → "1.0.0"; `state` getter → deep-cloned state.
+- `command(cmd)` → `{ ok, lines, data }` (source `api`).
+- `open(id)` → `{ ok, subject }`; `dimension(id, on)`; `param(key, value)`; `palette(value)`; `play()`; `pause()`; `reset()`; `measure()`; `scan()` → `{ ok }` or `{ ok:false, error }`; `snapshot()` → `{ ok, filename, bytes, data }`; `help()`.
+- Extras added in `src/main.js`: `diagnostics()` → live metrics object or null; `isReady()`; `recenter()`; `cancelScan()`; `closeModals()`.
+- Read-only `catalogue`: specimens, dimensions, palettes (1-based `index`), quality options, FPS targets, commands, param ranges.
+
+`diagnostics()` fields: `mode, effective, label, dpr, displayHz, targetFps, effectiveTarget, autoTier, resScale, fps, frameMs, drawCalls, triangles, points, lines, glVersion, glRenderer, subject, flowTime`.
+
+## Run archive `lightlab/run@1`
+
+Top-level: `format, version, date, createdAt, software{name,version,generator}, specimen{id,name,symbol,kind,mode,tag,invariants,protocol}, state{subject,playing,dimensions,params,quality,targetFps}, activeDimensions, measurement, slice, render{fps,frameMs,effectiveQuality,dpr,displayHz,drawCalls,triangles,glRenderer,glVersion}|null, log[]`.
+
+Vortex `slice`: `{ zeroCount, chargeSum, sliceZ, fieldSize }` (null for Poincaré). `activeDimensions` counts only switches applicable to the mode (max 10 vortex, 6 Poincaré). Archives record state, computed measurements, slice summary, diagnostics, and log; they do not capture pixels or random particle phases. For deterministic replay use a manual quality tier; `render`, timestamps, and log times legitimately vary.
+
+## Scene and performance model
+
+- Pipeline: RenderPass → UnrealBloomPass (strength 0.32×bloom, radius 0.46/0.58, threshold 0.86) → GradeShader (chromatic offset, vignette, grain, saturation) → SMAAPass → OutputPass (ACES, sRGB).
+- Background aurora is baked 1024×512 once per palette; runtime samples one texture with slow rotation. Star field 840 additive points.
+- Slice field grid: 192² Ultra, 160² High, 128² Balanced, 96² Battery; extent 1.9; up to 16 zero markers drawn as uniforms.
+- Quality tiers (`src/core/lab-state.js` `QUALITY_PROFILES`): Ultra dpr 2.0/particles 1.2×/bloom+SMAA/radial 16; High 1.5/0.95×/bloom+SMAA/14; Balanced 1.15/0.66×/bloom only/12; Battery 0.85/0.38×/neither/8. Geometry (tube, ghost, halo) scales with tier and is rebuilt on tier change.
+- Auto: start High desktop/Balanced width<840; budget = min(targetFps, measured display Hz); 0.5 s windows; 2 late windows (<0.82×budget) step tier down; 12 early windows (>1.08×budget) step back up. If Battery is still late, internal resolution scale multiplies by 0.8 down to 0.5 and recovers ×1.15; HUD shows percent in tooltip/perf note.
+- Target is 120+ fps on capable hardware. In the development cloud preview (software-like WebGL) Auto settled at ~28 fps on Battery with reduced resolution. 120 fps on real GPUs and other browsers was NOT verified.
+
+## Computed vs expressive (ground truth)
+
+Computed/curated: centerlines; exact invariants from standard tables; numeric crossings, writhe, linking, curvature, length; real curve–plane intersections; pinned complex field and vortex charges; 120 unit icosians; 600-cell graph; 4D rotation; stereographic projection; 26×120 geodesic images; adaptive quality and diagnostics.
+
+Expressive/schematic: aurora, stars, bloom, grain, chromatic grade, core iridescence; dispersion ghosts; caustic veil; polarization hoops and OAM strands (schematic overlays on computed frames); Poincaré plasma orb, aura, glass dodecahedron (flat proxy for the spherical fundamental domain, not solved cells).
+
+Hard boundaries: not a Maxwell/Helmholtz solver; no physical units; slice and scan use the reference embedding (X/Y/Z/W deform rendered tube/overlays but not the slice field); numeric estimates depend on sampling; concept paper is not peer reviewed; no PDF bundled.
+
+## Key files for agents
+
+- `src/core/agent.js` — parser, formatter, `createWindowApi`.
+- `src/main.js` — actions, scan loop, hooks, deep links, API extras, `window.lightlab`.
+- `src/core/lab-state.js` — palettes, dimensions, params, quality profiles, store.
+- `src/core/specimens.js`, `topology.js`, `field-slice.js`, `poincare.js` — pure math core.
+- `src/scene/LabScene.js`, `knot-layer.js`, `poincare-layer.js`, `background.js`, `shaders.js` — rendering.
+- `src/ui/app.js`, `index.html`, `src/styles.css` — interface.
+- `paper.html`, `src/paper.css`, `src/paper.js`, `public/paper/*` — paper.
+- `tests/run.mjs` — 33 checks; `npm test`.

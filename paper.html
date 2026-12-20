@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f4f0e7" />
+    <meta
+      name="description"
+      content="LightLab: a multi-dimensional browser laboratory for optical vortex knots and the Poincaré homology sphere. Preprint-style concept paper."
+    />
+    <title>LightLab — Preprint · A multi-dimensional laboratory for light knots and the Poincaré homology sphere</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  </head>
+  <body>
+    <div class="read-progress" aria-hidden="true"><i id="readProgress"></i></div>
+    <header class="paper-topbar">
+      <a class="top-back" href="./index.html"><span aria-hidden="true">←</span> Open LightLab</a>
+      <span class="top-mid">Preprint-style concept paper · v1.0.0 · 20 December 2026</span>
+      <span class="top-links">
+        <a href="./paper/LightLab.tex">LaTeX source .tex</a>
+        <a href="#references">References</a>
+      </span>
+    </header>
+
+    <div class="paper-shell">
+      <nav class="toc" aria-label="Contents">
+        <div class="toc-head">Contents</div>
+        <ol class="toc-list">
+          <li><a href="#abstract"><span>0</span>Abstract</a></li>
+          <li><a href="#intro"><span>1</span>Introduction</a></li>
+          <li><a href="#background"><span>2</span>Background</a></li>
+          <li><a href="#principles"><span>3</span>Design principles</a></li>
+          <li><a href="#system"><span>4</span>System design</a></li>
+          <li><a href="#experiments"><span>5</span>Experiments &amp; potential</a></li>
+          <li><a href="#evaluation"><span>6</span>Evaluation plan</a></li>
+          <li><a href="#limits"><span>7</span>Limits</a></li>
+          <li><a href="#conclusion"><span>8</span>Conclusion</a></li>
+          <li><a href="#appendix-a"><span>A</span>Computed vs illustrative</a></li>
+          <li><a href="#appendix-b"><span>B</span>Agent session</a></li>
+          <li><a href="#references"><span>—</span>References</a></li>
+        </ol>
+        <div class="toc-note">
+          <span class="toc-note-k">Paper</span> CC BY 4.0
+          <span class="toc-note-k">Code</span> MIT
+        </div>
+      </nav>
+
+      <main class="paper-main">
+        <header class="paper-header" id="top">
+          <div class="stamp-row">
+            <span class="stamp">Preprint · not peer reviewed</span>
+            <span class="stamp ghost">Concept paper · v1.0.0</span>
+            <span class="stamp ghost">20 December 2026</span>
+          </div>
+          <h1 class="title">LightLab: a multi-dimensional browser laboratory for optical vortex knots and the Poincaré homology sphere</h1>
+          <p class="subtitle">Goals, methods, potential, and honest limits of a playable instrument for knotted light</p>
+          <div class="byline">
+            <div>
+              <strong>The LightLab Project</strong><br />
+              Independent open-source instrument · correspondence through the repository
+            </div>
+            <div class="paper-meta">
+              <span>Identifier</span> LightLab-2026-01<br />
+              <span>Software</span> LightLab v1.0.0 (MIT)
+            </div>
+          </div>
+          <div class="header-actions">
+            <a class="pill-link primary" href="./index.html">Open the live lab <span aria-hidden="true">↗</span></a>
+            <a class="pill-link" href="./paper/LightLab.tex">LaTeX source</a>
+            <a class="pill-link" href="#appendix-a">Computed vs illustrative</a>
+          </div>
+        </header>
+
+        <section id="abstract" class="abstract">
+          <h2 class="abs-head"><span>Abstract</span></h2>
+          <p>
+            Optical vortex knots and the Poincaré homology sphere sit at the meeting of singular optics, low-dimensional topology, and scientific visualization. Recent experiments sculpt, sort, and stabilize knotted light in three dimensions and in spacetime. Yet the tools around these results are usually either fixed press renders or specialized notebooks. LightLab is a browser laboratory that makes the geometry and bookkeeping of these objects directly playable. It renders six standard specimens with WebGL2: four knots, a link, and the Poincaré homology sphere <span class="m">S³/I*</span>, computed from the 120 unit icosians. Ten toggleable dimensions (X, Y, Z, W, T, phase, polarization, spectrum, orbital angular momentum, and topology) each change a distinct layer of the scene. The lab separates computed objects (centerlines, projected crossings, writhe, linking, curvature, exact curve–plane intersections, the 600-cell graph, and 120-image geodesic flow) from expressive illustrations (aurora, caustic veils, dispersion ghosts, plasma orb, and dodecahedral proxy). A deterministic agent console and a <code>window.lightlab</code> API drive the same actions as the interface, and a versioned JSON archive records every run. This concept paper describes the design, the numerical checks, the potential uses, and a falsifiable evaluation plan. It accompanies v1.0.0 and has not been peer reviewed.
+          </p>
+          <p class="keywords"><b>Keywords</b> optical vortices · knotted fields · geometric topology · Poincaré homology sphere · 600-cell · scientific visualization · reproducible interaction · WebGL</p>
+        </section>
+
+        <div class="glance" aria-label="Summary">
+          <article>
+            <span class="glance-k">Computed</span>
+            <h3>Geometry and topology you can check</h3>
+            <p>Centerlines, Gauss writhe and linking, total curvature, projected crossings, exact slice zeros and vortex charges, icosians, the 600-cell skeleton, and geodesic images.</p>
+          </article>
+          <article>
+            <span class="glance-k">Expressive</span>
+            <h3>Beauty that does not pretend to be data</h3>
+            <p>The aurora sky, caustic veil, spectral ghosts, plasma orb, and flat dodecahedron are visual metaphors. The lab labels them as illustrations.</p>
+          </article>
+          <article>
+            <span class="glance-k">Driven</span>
+            <h3>Same actions for people and agents</h3>
+            <p>One deterministic action layer. Type commands, call <code>window.lightlab</code>, run a slice scan, measure, and save a <code>lightlab/run@1</code> record.</p>
+          </article>
+        </div>
+
+        <section id="intro">
+          <h2><span class="secnum">1</span>Introduction</h2>
+          <p>
+            A vortex knot is a closed curve of darkness in a bright field. The idea is simple to draw: take a loop of thread, tie it, and ask a light beam to carry the same loop as a line of zero intensity, with phase winding around it. The realization is harder. The zero line must be stable, the knot must close, and the surrounding field must satisfy the wave equation or a close approximation of it. For most of the last century, knots were a subject of pure topology. In the last fifteen years they have become an experimental target.
+          </p>
+          <p>
+            In 2010, Dennis and co-workers reported isolated optical vortex knots in a controlled light field [1]. Since then, experiments have pushed the topic in several directions at once: shaping vortex knots on demand [2], their stability in atmospheric turbulence [3], three-dimensional knots formed from intensity caustics [4], spatiotemporal links and knots [5, 6], complex optical vortex knots [7], field-matched mode sorting [8], and compact laser-written devices that produce Hopf links and trefoils [9]. A parallel line of work connects knotted vortex fields to geometric structures, including a Poincaré-sphere analogue for vortex knots [10]. The Poincaré sphere itself points to a second topological object: the Poincaré homology sphere <span class="m">S³/I*</span>, a spherical three-manifold with the same homology as the three-sphere but a finite non-trivial fundamental group of order 120 [11, 12].
+          </p>
+          <p>
+            This is an interesting moment for a shared instrument. The literature is rich in protocols, images, and target topologies, while the tools that surround it are often either static figures or code that is difficult to inspect. A student asked to explain why a trefoil has three crossings, or why a slice through a knot shows six vortex zeros, needs to see the object, change it, and read a number. A researcher exploring a new field configuration needs a fast way to compare a model, a slice count, an embedding, and a 600-cell skeleton. An automated agent needs a deterministic surface with no hidden state. LightLab is built to serve these three users at once.
+          </p>
+
+          <figure>
+            <img src="./paper/fig-trefoil.jpg" width="720" height="450" alt="A glowing trefoil knot in cyan, violet, pink, and cream, crossed by a translucent phase plane with bright vortex markers." />
+            <figcaption>
+              <b>Figure 1.</b> The trefoil specimen <span class="m">T(2,3)</span> in the Ion aurora palette. The glass plate is the phase slice at <span class="m">z = 0</span>. Its bright knots are the real curve–plane intersections, each carrying a pinned phase vortex; the six markers match the six zeros on this cut. The caustic veil, dispersion ghosts, and aurora sky are expressive layers. The tube, slice geometry, and markers are computed.
+            </figcaption>
+          </figure>
+
+          <p>
+            The contribution of this paper is a design and a working v1.0.0 artifact, not a new theorem. The lab offers five things that we could not find together in one place:
+          </p>
+          <ul class="tight">
+            <li><b>Ten real toggles.</b> The controls are not themes. X, Y, Z, W, T, phase, polarization, spectrum, orbital angular momentum (OAM), and topology each change a specific layer, and the interface states when a control does not apply.</li>
+            <li><b>Computed geometry beside expressive motion.</b> Invariants, slice zeros, group elements, and the 600-cell graph are computed from the objects themselves. Visual metaphors are labelled so that beauty does not turn into a false claim.</li>
+            <li><b>A Poincaré track built on the 120 icosians.</b> The binary icosahedral group, its 720-edge 600-cell, and a 120-image geodesic flow share a scene with 4D rotation and stereographic projection.</li>
+            <li><b>A reproducible agent surface.</b> A deterministic command parser and a <code>window.lightlab</code> API expose the same actions as the buttons. A saved run is a self-describing JSON file.</li>
+            <li><b>An evaluation plan with numbers.</b> We state what we would measure to show that the lab reaches its goals: frame time, replay identity, numerical convergence, and comprehension.</li>
+          </ul>
+        </section>
+
+        <section id="background">
+          <h2><span class="secnum">2</span>Background</h2>
+
+          <h3><span class="subnum">2.1</span>Knotted optical vortices</h3>
+          <p>
+            Let <span class="m">ψ(x, y, z)</span> be a complex scalar field. A phase singularity, or vortex, lies where both the real and imaginary parts vanish: <span class="m">Re ψ = 0</span> and <span class="m">Im ψ = 0</span>. In three dimensions these zeros trace curves, because two real conditions on three coordinates leave one degree of freedom. Around a simple zero the phase advances by <span class="m">±2π</span>; the sign is the topological charge. A closed zero line can be knotted. The simplest knot is the trefoil <span class="m">T(2,3)</span>; the cinquefoil <span class="m">T(2,5)</span>, the fiber knot <span class="m">T(3,4)</span>, and the figure-eight knot <span class="m">4₁</span> follow, and two linked loops give the Hopf link.
+          </p>
+          <p>
+            Topology enters through invariants that survive deformation of the field. The number of components, the crossing number of a diagram, and the linking number of two components are integers (or half-integers) that cannot change under a smooth, non-singular deformation. Writhe measures the average crossing sign of a single curve in a projection, and total curvature measures how much the tangent vector turns. The Fáry–Milnor theorem gives a useful sanity check: a nontrivial knot has total curvature at least <span class="m">4π</span> (720°). A curve that claims to be knotted but has less curvature is not showing what it claims to show.
+          </p>
+
+          <h3><span class="subnum">2.2</span>The Poincaré homology sphere</h3>
+          <p>
+            Identify the unit three-sphere <span class="m">S³</span> with unit quaternions. Let <span class="m">I*</span> be the binary icosahedral group: the 120 unit quaternions that form the double cover of the rotational icosahedral group. It acts freely on <span class="m">S³</span> by left multiplication. The quotient <span class="m">S³/I*</span> is the Poincaré homology sphere, introduced by Poincaré in 1904 [11]. It is a spherical three-manifold with finite fundamental group <span class="m">I*</span> of order 120, trivial first homology, and volume <span class="m">π²/60 ≈ 0.16449</span> in the unit-sphere metric. Its vertices admit a remarkably simple description in four dimensions: the 120 icosians are exactly the vertices of the regular 600-cell, whose 720 edges, 1200 triangular faces, and 600 tetrahedral cells give the group a concrete realisation [12].
+          </p>
+          <p>
+            The Poincaré homology sphere is also a useful counterpart to optical knots. Both stories are about a global invariant that survives local rearrangement. In one case the invariant is a knot type or a winding number; in the other it is the fundamental group of a three-manifold. A lab that puts them side by side can show that topology is not only a table of names. It is a way to predict what an experiment, or a rendering, must preserve.
+          </p>
+
+          <h3><span class="subnum">2.3</span>Why another instrument?</h3>
+          <p>
+            Static figures are excellent at showing what a result looks like. They are poor at answering a reader's counterfactual: what happens if the beam is lifted into a fourth coordinate, what a slice contains, how a projection changes the diagram, or what the 120 images of a geodesic look like. Existing notebooks answer such questions for experts who can run them. A browser instrument lowers the cost of the first question to zero, and it forces the designer to decide what each visual layer means. Two design failures are common and both are avoidable. The first is visual inflation: every glow is presented as physics. The second is feature theatre: buttons change colour but not meaning. LightLab is organised around avoiding both.
+          </p>
+        </section>
+
+        <section id="principles">
+          <h2><span class="secnum">3</span>Design principles</h2>
+          <p>Five rules guided every trade-off in v1.0.0.</p>
+          <ol class="principles">
+            <li>
+              <b>Make state visible.</b> A single store holds the specimen, the ten dimensions, the parameters, quality settings, measurements, and the lab log. The interface, the scene, the agent console, and the exported archive read and write that one state. A user should never have to guess what the lab thinks is on.
+            </li>
+            <li>
+              <b>Separate computed from expressive.</b> Every visual layer is either computed from the model or marked as an illustration. The same rule appears in the guide, the agent status output, the exported run, and Appendix A.
+            </li>
+            <li>
+              <b>State when a control does not apply.</b> The Poincaré specimen is a three-manifold, not a vortex field in a box. Phase, polarization, spectrum, and OAM therefore do not apply to it. The interface disables those switches and the agent returns a clear message instead of silently ignoring them.
+            </li>
+            <li>
+              <b>Treat frame budget as a first-class feature.</b> The lab targets 120 frames per second on capable hardware. It measures the display rate, caps the automatic target to what the display can show, steps quality down when frames are late, and can lower internal resolution as a last resort. It never claims a frame rate it did not measure.
+            </li>
+            <li>
+              <b>Give agents the same door as people.</b> There is no separate hidden automation path. Commands and API calls go through the same actions as clicks, with a source tag recorded in the log. Determinism is a feature: the same state and the same command produce the same next state.
+            </li>
+          </ol>
+        </section>
+
+        <section id="system">
+          <h2><span class="secnum">4</span>System design and implementation</h2>
+
+          <h3><span class="subnum">4.1</span>Architecture and runtime</h3>
+          <p>
+            LightLab is a static client-side application. It uses Vite for development and bundling, Three.js (r187) for WebGL2 rendering, and no backend, account system, telemetry, or external model. The complete build is served as static files and can be hosted on any static host, including GitHub Pages. The source is split into four layers. <code>src/core</code> contains pure JavaScript modules for topology, field slices, the icosian group, the specimen catalogue, the state store, and the agent parser; these modules have no DOM or Three.js dependency and run in Node for tests. <code>src/scene</code> owns the renderer, post-processing, shaders, and the two subject layers. <code>src/ui</code> renders the interface and handles input. <code>src/main.js</code> wires the store, actions, scene, agent, API, and boot sequence together. A small multipage entry serves <code>paper.html</code> beside the app.
+          </p>
+          <p>
+            Rendering uses an HDR half-float pipeline: a render pass, optional bloom, a custom colour-grade pass (radial chromatic offset, vignette, fine grain, saturation), optional SMAA, and an output pass with ACES filmic tone mapping and sRGB conversion. The sky is a baked equirectangular aurora texture, generated once per palette in a small render target; the per-frame background cost is one texture read. This choice keeps the most expensive noise off the frame path while preserving a slow, fluid sky.
+          </p>
+
+          <h3><span class="subnum">4.2</span>Specimens, frames, and invariants</h3>
+          <p>
+            Six specimens are included. Five are vortex specimens with sampled centerlines: the trefoil <span class="m">T(2,3)</span>, the cinquefoil <span class="m">T(2,5)</span>, the fiber knot <span class="m">T(3,4)</span> (also written <span class="m">8₁₉</span>), the figure-eight knot <span class="m">4₁</span>, and the Hopf link (two components). The sixth is the Poincaré homology sphere. Curves are generated from closed-form parameterizations, normalised, and cached. Parallel-transport frames supply normals and binormals for tubes, rings, and helical strands.
+          </p>
+          <p>
+            The lab reports a compact set of measurements. Some are exact and tabulated; the numerical values are estimates from a finite sampling and are labelled as such. In particular, writhe is estimated by a discrete Gauss double sum over the sampled curve, and linking by the discrete Gauss integral between components. Projected crossings are counted in the default projection. Total curvature sums the turning angle between consecutive tangent vectors. Table 1 shows the values produced by <code>npm test</code> for the default sampling.
+          </p>
+
+          <div class="table-wrap">
+            <table>
+              <caption><b>Table 1.</b> Computed measurements for the five vortex specimens. Writhe and linking are numerical estimates (three decimals shown for writhe, three for linking); curvature is the polygon turning sum in degrees. The Hopf link has two components, so it reports linking instead of writhe. Every nontrivial knot exceeds the Fáry–Milnor bound of 720°.</caption>
+              <thead>
+                <tr>
+                  <th>Specimen</th>
+                  <th>Type</th>
+                  <th>Components</th>
+                  <th>Projected crossings</th>
+                  <th>Gauss writhe / linking</th>
+                  <th>Total curvature</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Trefoil <span class="m">T(2,3)</span></td><td>knot</td><td>1</td><td>3</td><td>writhe ≈ −3.38</td><td>929.5°</td></tr>
+                <tr><td>Cinquefoil <span class="m">T(2,5)</span></td><td>knot</td><td>1</td><td>5</td><td>writhe ≈ −6.53</td><td>1576.4°</td></tr>
+                <tr><td>Fiber knot <span class="m">T(3,4)</span></td><td>knot</td><td>1</td><td>8</td><td>writhe ≈ −8.44</td><td>1268.8°</td></tr>
+                <tr><td>Figure-eight <span class="m">4₁</span></td><td>knot</td><td>1</td><td>4</td><td>writhe ≈ +0.08</td><td>1188.4°</td></tr>
+                <tr><td>Hopf link</td><td>link</td><td>2</td><td>2</td><td>linking ≈ 1.001</td><td>718.3°</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            The signs are a useful sanity check. The standard positive torus knots appear with negative writhe in the lab's orientation convention; the figure-eight knot, which is amphichiral, has writhe close to zero. A small residual of +0.08 is expected at finite sampling and is not zero by symmetry in a single projection. The crossing counts agree with the minimal diagrams, which the tests assert for the default view.
+          </p>
+
+          <h3><span class="subnum">4.3</span>Phase slices and pinned vortex zeros</h3>
+          <p>
+            The phase dimension shows a plane at <span class="m">z = z₀</span> bearing a complex scalar field. The construction starts with real geometry: the curve–plane intersections are found by locating sign changes in <span class="m">z(s) − z₀</span> along each sampled component and refining by bisection. Suppose these points in the plane are <span class="m">p₁, …, p<sub>n</sub></span>. The lab then builds a field whose zeros are exactly those points:
+          </p>
+          <div class="equation">
+            <div class="eq-body"><span class="m">ψ(x, y) = e<sup>i(k<sub>x</sub>x + k<sub>y</sub>y)</sup> ∏<sub>j=1</sub><sup>n</sup> (u<sub>j</sub>) · exp[−¼ ln(1 + 0.16 |p − p<sub>j</sub>|²)]</span>, &nbsp; <span class="m">u<sub>j</sub> = u + c<sub>j</sub>(p − p<sub>j</sub>)</span></div>
+            <div class="eq-tag">(1)</div>
+          </div>
+          <p>
+            Here <span class="m">u = x + iy</span> and the Gaussian-like damping (applied when <span class="m">n &gt; 2</span>) keeps the polynomial growth bounded without moving any zero. The additional background phase <span class="m">k<sub>x</sub>x + k<sub>y</sub>y</span> with <span class="m">(k<sub>x</sub>, k<sub>y</sub>) = (2.4, 1.7)</span> changes the pattern of phase lines but is never zero, so it cannot create or destroy a vortex. Because the factor for each zero vanishes only at its own point, the zeros of <span class="m">ψ</span> are precisely the curve–plane intersections. The charge at each zero is measured on the texture grid by summing phase differences around a small square; the lab reports the count, the total charge, and the list of zeros.
+          </p>
+          <p>
+            This design has a property worth stating plainly: the slice is not a picture of an unknown beam. It is a canonical field that carries the exact intersections of the displayed curve with the plane. That makes it excellent for teaching and for checking a pipeline, and it makes it honest to call the zeros real. It does not model how a particular laser would produce the tube; it is not a Helmholtz or Maxwell solution. A numerical check confirms that for every vortex specimen at <span class="m">z = 0</span> the number of zeros equals the number of real intersections, that every charge is <span class="m">+1</span>, that the charge sum equals the count, and that a cut outside the curve at <span class="m">z = 1.28</span> has no zeros. Table 2 lists the <span class="m">z = 0</span> counts.
+          </p>
+
+          <div class="table-wrap">
+            <table>
+              <caption><b>Table 2.</b> Phase-slice zeros at <span class="m">z = 0</span> and at an exterior cut. Each intersection is counted once, and every detected vortex has charge <span class="m">+1</span>, so the total charge equals the zero count. Counts are larger than the crossing numbers because a plane can cut the same knot several times.</caption>
+              <thead>
+                <tr><th>Specimen</th><th>Zeros at <span class="m">z = 0</span></th><th>Total charge</th><th>Zeros at <span class="m">z = 1.28</span></th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Trefoil <span class="m">T(2,3)</span></td><td>6</td><td>+6</td><td>0</td></tr>
+                <tr><td>Cinquefoil <span class="m">T(2,5)</span></td><td>10</td><td>+10</td><td>0</td></tr>
+                <tr><td>Fiber knot <span class="m">T(3,4)</span></td><td>8</td><td>+8</td><td>0</td></tr>
+                <tr><td>Figure-eight <span class="m">4₁</span></td><td>8</td><td>+8</td><td>0</td></tr>
+                <tr><td>Hopf link</td><td>4</td><td>+4</td><td>0</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            The <b>Slice scan</b> button sweeps the plane from <span class="m">z = −1.05</span> to <span class="m">+1.05</span> in 21 cuts. At each cut the field is rebuilt at the current quality profile's grid size (from 96² up to 192²) and the zeros are recorded. The lab then reports how many cuts contained zeros and where the maximum occurred, and it returns the plane to its starting height. In a representative browser run on the trefoil, 7 of 21 cuts contained zeros and the maximum of 6 zeros occurred at <span class="m">z = −0.32</span>. The scan is a real sweep of the same field visible on screen, with one caveat: the W lift and axis projections deform the rendered tube, while the slice field is computed on the reference embedding. The slice therefore follows the reference curve, not the lifted animation. This choice keeps the zeros stable and is listed again in Section 7.
+          </p>
+
+          <h3><span class="subnum">4.4</span>The Poincaré track</h3>
+          <p>
+            The Poincaré specimen is selected from the same rail as the knots, but its scene is different in kind. The exact objects are the 120 icosians, the graph of the 600-cell built from the nearest-neighbour relation, and a family of geodesics on <span class="m">S³</span> with their 120 images under the group. In the lab, <span class="m">S³</span> is represented by unit quaternions <span class="m">q = (w, x, y, z)</span>. The group <span class="m">I*</span> consists of the 120 unit icosians; the lab verifies that all 120 have unit norm, that the nearest-neighbour graph is regular of degree 12 with 720 edges, and that the adjacency has 120 vertices and 720 edges. The maximum norm error is about <span class="m">10⁻¹⁶</span>.
+          </p>
+          <div class="equation">
+            <div class="eq-body"><span class="m">|I*| = 120</span>, &nbsp; <span class="m">H₁(S³/I*) = 0</span>, &nbsp; <span class="m">π₁(S³/I*) ≅ I*</span>, &nbsp; <span class="m">Vol(S³/I*) = π²/60 ≈ 0.16449</span></div>
+            <div class="eq-tag">(2)</div>
+          </div>
+          <p>
+            For the geodesic flow, the lab selects 26 seed points and 26 velocity directions in the Lie algebra of <span class="m">S³</span>, then pushes each seed along its geodesic by the quaternion exponential,
+          </p>
+          <div class="equation">
+            <div class="eq-body"><span class="m">q<sub>i</sub>(t) = (cos ω<sub>i</sub>t) q<sub>i</sub>(0) + (sin ω<sub>i</sub>t) v<sub>i</sub>(0)</span>, &nbsp; <span class="m">q<sub>g,i</sub>(t) = g · q<sub>i</sub>(t)</span>, &nbsp; <span class="m">g ∈ I*</span>, &nbsp; <span class="m">i = 1, …, 26</span>,</div>
+            <div class="eq-tag">(3)</div>
+          </div>
+          <p>
+            and draws all <span class="m">26 × 120 = 3120</span> images as glowing points. A 4D rotation (XW followed by YZ) acts before stereographic projection,
+          </p>
+          <div class="equation">
+            <div class="eq-body"><span class="m">π(x, y, z, w) = (x, y, z) · 0.72 / max(0.26, 1 − w)</span>.</div>
+            <div class="eq-tag">(4)</div>
+          </div>
+          <p>
+            The W switch drives that rotation and opens the 600-cell motion; with W off the group images still flow, but more slowly and with less 4D mixing. The τ switch controls the skeleton, the dodecahedral proxy, and the flow. Four dimensional switches are rejected for this specimen; only X, Y, Z, W, T, and τ apply. The plasma orb and aura are expressive: they use an icosahedral interference pattern as a visual motif, not as a physical field. The dodecahedral glass shell is a flat proxy for the spherical fundamental domain, not the solved cell decomposition of <span class="m">S³/I*</span>. The 600-cell wireframe and its points are exact graph objects. This split is shown in the interface and in the exported run.
+          </p>
+
+          <figure>
+            <img src="./paper/fig-poincare.jpg" width="720" height="450" loading="lazy" alt="A glowing teal plasma sphere inside a wireframe cage of a 600-cell on a dark teal nebula background." />
+            <figcaption>
+              <b>Figure 2.</b> The Poincaré homology sphere specimen in the Abyssal jade palette with W on. The 600-cell wireframe and its vertices are built from the exact 120-icosian graph (720 edges, degree 12). The bright geodesic points are 120 images of 26 seed geodesics on <span class="m">S³</span> before stereographic projection. The plasma orb, aura, and translucent dodecahedron are expressive illustrations, labelled as such in the guide.
+            </figcaption>
+          </figure>
+
+          <h3><span class="subnum">4.5</span>Shaders, motion, and the frame budget</h3>
+          <p>
+            Visual beauty is a stated requirement of the lab, so the shader stack is part of the method. The vortex layer has a phase-coloured core tube with iridescent banding and view-dependent Fresnel lift; an additive back-face halo; three chromatic dispersion ghosts; thousands of GPU flow particles that read positions and tangents from curve textures and orbit the tube on a helical lane; instanced polarization hoops; helical OAM strands; a flowing caustic veil; and the phase-slice plane. The Poincaré layer adds the plasma orb and aura, the dodecahedron proxy, skeleton lines and points, and the geodesic point cloud. A palette system of six curated colour sets drives the materials, the stars, and the baked sky from a single set of uniforms.
+          </p>
+          <p>
+            Motion comes from a single flow clock. T turns time on or off; the flow parameter scales its rate; the W lift phase-runs along each component and rotates X into W, then projects back. Polarization hoops spin around the tangent, and OAM strands wind around the curve with a winding parameter <span class="m">ℓ</span>. Camera orbit is damped, auto-orbit is gentle, and subject changes use a cubic glide rather than a jump. When time is paused, the scene still renders, so dimension switches and camera moves remain fluid while the flow clock and phase animation hold still.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <caption><b>Table 3.</b> Quality profiles. The automatic mode starts at High on desktop and Balanced on small screens, then moves between tiers as frame windows come in late or early. The tube, ghost, and halo geometry scale with the tier as well as the particle count, field-grid size, bloom, and SMAA. If even Battery is late, auto mode lowers internal resolution in steps down to 50% of the tier's device-pixel ratio.</caption>
+              <thead>
+                <tr><th>Tier</th><th>DPR cap</th><th>Particles</th><th>Slice grid</th><th>Bloom / SMAA</th><th>Tube radial segments</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Ultra</td><td>2.0</td><td>1.20×</td><td>192²</td><td>on / on</td><td>16</td></tr>
+                <tr><td>High</td><td>1.5</td><td>0.95×</td><td>160²</td><td>on / on</td><td>14</td></tr>
+                <tr><td>Balanced</td><td>1.15</td><td>0.66×</td><td>128²</td><td>on / off</td><td>12</td></tr>
+                <tr><td>Battery</td><td>0.85</td><td>0.38×</td><td>96²</td><td>off / off</td><td>8</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            The performance contract is deliberately explicit. The HUD shows live frames per second, median frame time, the current tier, the effective device-pixel ratio, draw calls, and triangle count. The user chooses a target from 30 to 360 fps (default 120). In Auto, the budget is <span class="m">min(target, measured display rate)</span>: a 60 Hz screen is not scolded for failing to reach 120. Frame windows are 0.5 s. Two consecutive late windows step the tier down; a long run of early windows steps it back up. The lab logs every automatic change with the observed rate. On a display of 60 Hz with a 120 fps request, the automatic target is 60 fps, and the HUD states this.
+          </p>
+          <p>
+            We make no claim that every device reaches 120 fps. Reaching it depends on the GPU, the browser, the display, and the pixel count. The claim is narrower and testable: the lab exposes the budget, adapts to it, and can be measured. In the software-like WebGL environment used for the development checks in this version, Auto stepped from High to Battery and then reduced internal resolution, settling near 28 fps at the lightest profile; the higher tiers were verified visually, not for frame rate. On a machine with a capable discrete GPU, High and Ultra are intended to sit well inside a 120 Hz budget. Whether they do is an open measurement in Section 6.
+          </p>
+
+          <figure>
+            <img src="./paper/fig-fiber-4d.jpg" width="720" height="450" loading="lazy" alt="A pale rose and cream fiber knot with thin white polarization rings, three helical strands, and a faint phase veil on a plum background." />
+            <figcaption>
+              <b>Figure 3.</b> The fiber knot <span class="m">T(3,4)</span> in the Rose quartz palette with W, polarization, spectrum, and topology on, and the phase slice off. The W lift displaces the tube into a fourth coordinate and projects it back; the thin hoops are polarization markers, and the three helical strands visualise an OAM winding of <span class="m">ℓ = 3</span>. The rings and strands are schematic overlays on the computed centerline, not a calibrated Stokes or orbital-angular-momentum field.
+            </figcaption>
+          </figure>
+
+          <h3><span class="subnum">4.6</span>A deterministic agent surface</h3>
+          <p>
+            The agent layer has no language model and makes no network calls. It is a small grammar over the same actions as the interface. Commands can be chained with semicolons, and every command returns a result with <code>ok</code>, human-readable lines, and optional structured data. The accepted command families are: open a specimen (by name, alias, symbol, or bare word); switch dimensions on or off; <code>set</code> a parameter, palette, quality, target, or scan angle; control time and orbit; measure; scan; snapshot; reset; status; help; guide; and paper. Invalid dimensions and parameters on the Poincaré specimen return a specific message. Unknown input returns a helpful error rather than a guess.
+          </p>
+          <p>
+            The same surface is available as <code>window.lightlab</code>: a version string, a cloned <code>state</code> getter, <code>open</code>, <code>dimension</code>, <code>param</code>, <code>palette</code>, <code>play</code>, <code>pause</code>, <code>reset</code>, <code>measure</code>, <code>scan</code>, <code>snapshot</code>, <code>command</code>, <code>help</code>, and a read-only <code>catalogue</code>. The page also exposes <code>diagnostics()</code>, <code>isReady()</code>, <code>recenter()</code>, <code>cancelScan()</code>, and <code>closeModals()</code> for experiment scripts. Commands issued through the API are tagged as agent actions in the lab log, so a saved run distinguishes human clicks from automation.
+          </p>
+          <p>
+            <b>Save run</b> writes <code>lightlab-&lt;specimen&gt;-&lt;timestamp&gt;.json</code>. The payload is self-describing: format identifier <code>lightlab/run@1</code>, version and date, creation time, specimen metadata and invariants, protocol text, the complete state (subject, play flag, dimensions, parameters, quality, target), the active dimension count, a freshly computed measurement, the current slice information, a render snapshot (measured fps, frame time, effective tier, DPR, display rate, draw calls, triangles, GL renderer and version), and the recent log. A script can replay the state and compare the numerical fields. The export is not a bit-exact record of every random particle phase; it is a record of everything that determines the computed result and the display settings. This boundary is stated in the docs and in the archive's own schema.
+          </p>
+
+          <h3><span class="subnum">4.7</span>Verification</h3>
+          <p>
+            The mathematical core and agent parser are checked headlessly by <code>npm test</code> (the same script as <code>npm run check</code>). At the time of writing there are 33 checks covering: the icosian group and 600-cell regularity; the 3120 geodesic images; the exact volume and group facts; the specimen catalogue and aliases; projected crossings for all five vortex specimens; writhe and linking estimates; the Fáry–Milnor curvature bound; zero counts and charge sums at three slices for five specimens; the absence of zeros outside the curves; field normalisation; initial state; parameter clamping; and the agent parser with a stub store (compound commands, parameter and quality handling, rejections on the Poincaré specimen, status, help, play/pause, snapshot, and bare specimen names). The production build is checked separately with <code>npm run build</code>. Browser checks cover loading, WebGL errors, subject switching, dimension toggles, the agent console, the slice scan, and the download event for a run file.
+          </p>
+        </section>
+
+        <section id="experiments">
+          <h2><span class="secnum">5</span>Experiments and potential</h2>
+          <p>
+            A visual instrument is useful only if it helps someone ask a question they could not ask before. The following experiments are supported by v1.0.0 today; each names the action, what is computed, and what would count as a result.
+          </p>
+          <ul class="exp-list">
+            <li>
+              <span class="exp-tag">E1</span>
+              <b>Slice calibration and vortex census.</b> Open any vortex specimen, choose a palette and quality, and run <b>Slice scan</b>. Read the zero count and total charge for each cut. <i>Signal:</i> the sum of charges equals the number of zeros at every cut, the count changes only when the plane crosses a critical height of the curve, and cuts above or below the knot return zero. <i>Use:</i> teaching the difference between a knot diagram and a plane section, and testing a vortex detector against a known ground truth.
+            </li>
+            <li>
+              <span class="exp-tag">E2</span>
+              <b>Invariant census across projections and lift.</b> Switch X, Y, or Z off to project the scene; turn W on and change the lift; measure again. <i>Signal:</i> the static invariants (components, crossing number of the reference curve, curvature) stay put, while the picture changes dramatically. This is a direct demonstration of topological invariance under projection and of the difference between a deformation and a diffeomorphism of the embedding. The lab also makes visible where the rendered 4D lift and the reference slice diverge.
+            </li>
+            <li>
+              <span class="exp-tag">E3</span>
+              <b>Poincaré geodesic and group orbits.</b> Open the Poincaré specimen, switch W on, adjust flow, and toggle τ. Every point is an image <span class="m">g · q(t)</span> under one of the 120 icosians. <i>Signal:</i> turning W on visibly mixes the 4D coordinates before stereographic projection, while the skeleton stays a regular 600-cell graph with 120 vertices and 720 edges. <i>Use:</i> introducing finite fundamental groups, the double cover <span class="m">S³ → SO(3)</span>, and the 600-cell as a single concrete object.
+            </li>
+            <li>
+              <span class="exp-tag">E4</span>
+              <b>Dimension and palette sensitivity of perception.</b> Ask viewers to identify which visual feature carries the phase slice, the W lift, or the OAM winding with the HUD hidden, then with the guide. <i>Signal:</i> after the guide, viewers correctly separate computed features from expressive ones. This tests an honesty claim, not only a visual preference.
+            </li>
+            <li>
+              <span class="exp-tag">E5</span>
+              <b>Framing study for experimental data.</b> Before connecting a detector, use the protocols page to define how measured vortex positions would be imported and how a measured phase map would be compared with a canonical pinned field. The lab currently exports the state and computed slice; importing measured fields is a roadmap item (Section 6), and the experiment defines the interface it needs.
+            </li>
+          </ul>
+          <p>
+            The broader potential is threefold. <b>In teaching</b>, LightLab turns a set of definitions (crossing number, writhe, phase winding, fundamental group, 600-cell) into objects with sliders and readouts. <b>In research communication</b>, a paper can be paired with a link that opens the exact specimen, dimensions, palette, and scan state discussed in the text, rather than a single static image. <b>In method prototyping</b>, deterministic commands and self-describing archives make it easy to generate galleries of fields for a figure, a talk, or a benchmark, and to keep the generation reproducible. None of this replaces a wave solver or an experiment. It shortens the distance between a formula on a page and a case that a reader can examine.
+          </p>
+        </section>
+
+        <section id="evaluation">
+          <h2><span class="secnum">6</span>Evaluation plan and goals</h2>
+          <p>
+            The goals of the lab should be testable, not announced. Table 4 gives the evaluation plan we intend to run for the next release. The targets are commitments about what would count as success, not results from v1.0.0.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <caption><b>Table 4.</b> Planned evaluation. Each row pairs a claim with a measurement and a decision rule. A failed row would change the roadmap, not be hidden in a footnote.</caption>
+              <thead>
+                <tr><th>Claim</th><th>Measurement</th><th>Target or signal</th><th>Method</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Frame budget</td>
+                  <td>Frame-time distribution, p95, and tier trajectory</td>
+                  <td>≥120 fps at 1080p on High on a 2022-or-later discrete GPU; usable ≥30 fps at 720p on Battery on integrated graphics</td>
+                  <td>Scripted capture across at least six hardware/display classes, Chromium, Firefox, Safari; log auto tier and resolution changes</td>
+                </tr>
+                <tr>
+                  <td>Deterministic replay</td>
+                  <td>Archive diff after replaying a command script</td>
+                  <td>All computed and state fields identical; only timing, render diagnostics, and wall-clock log stamps may differ</td>
+                  <td>Generate a script, run it twice on two browsers, compare JSON after the documented mask</td>
+                </tr>
+                <tr>
+                  <td>Numerical convergence</td>
+                  <td>Crossing count, writhe, linking, curvature, zero count versus sample density</td>
+                  <td>Crossings and zero/charge identities exact at every density; curvature drift &lt;1%; writhe drift &lt;2%</td>
+                  <td>Vary samples from 1× to 4× and field grids from 96² to 256²; report confidence intervals</td>
+                </tr>
+                <tr>
+                  <td>Learning and honesty</td>
+                  <td>Pre/post concept inventory; classification of features as computed or expressive</td>
+                  <td>Statistically significant gain; at least 80% correct classification after using the guide</td>
+                  <td>Short session with students, no prior topology requirement; report effect size and sample</td>
+                </tr>
+                <tr>
+                  <td>Accessible automation</td>
+                  <td>Time to complete three tasks with the console only; error rate</td>
+                  <td>All commands discoverable from <code>help</code>; clear rejection for invalid or inapplicable commands</td>
+                  <td>Task-based usability test with a scripted agent that reads only <code>window.lightlab.catalogue</code> and logs</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            Three goals follow from this plan. First, <b>measured performance</b>: publish a hardware matrix with honest frame-time distributions instead of a single marketing number. Second, <b>research-grade measurement</b>: raise sample densities, adapt the Gauss integrals, and expose uncertainty for writhe, linking, and curvature, while keeping the zero/charge identities exact. Third, <b>data connection</b>: accept measured vortex skeletons or phase maps from an experiment or solver, draw them beside the canonical specimens, and export an aligned comparison archive. A fourth, longer-term goal is a 4D slicer that lets the viewer move a three-dimensional cross-section through the W-lifted embedding without confusing the slice of the lift with the canonical phase slice. These goals keep the lab honest and useful as the underlying papers evolve.
+          </p>
+        </section>
+
+        <section id="limits">
+          <h2><span class="secnum">7</span>Limits and honest boundaries</h2>
+          <p>
+            The lab is a visual and numerical instrument, not a wave solver. Its centerlines are prescribed curves, not solutions of Maxwell's equations. The phase slice is a canonical complex field pinned to the real intersections of the curve with the plane. It is exact as a model with those zeros, and it is not a prediction of what a particular beam would do. The following boundaries apply to v1.0.0:
+          </p>
+          <ul class="tight">
+            <li><b>No electrodynamics.</b> The lab does not integrate Maxwell's equations, does not compute beam propagation, polarization evolution, or material response, and does not attach physical units (wavelength, power, refractive index) to its dimensionless curves.</li>
+            <li><b>Prescribed curves, sampled numerics.</b> The knot types are curated from standard tables. Writhe, linking, length, and total curvature are finite-sampling estimates; the crossing count is measured in the default projection. Values for a different sample count or projection can differ slightly, and the lab labels them as estimates.</li>
+            <li><b>Slice versus lift.</b> The phase slice and its scan are computed from the reference embedding. The X, Y, Z, and W switches deform the rendered tube, halo, particles, rings, and OAM strands, but do not rebuild the slice field. A lifted or projected rendering can therefore look different from the slice currently shown.</li>
+            <li><b>Expressive layers.</b> The aurora sky, star field, dispersion ghosts, caustic veil, core iridescence, plasma orb, aura, and glass dodecahedron are visual art parameterised by state. They are not measurements. The polarization hoops and OAM strands are schematic overlays placed on computed frames; they do not solve for a Stokes vector or an orbital angular momentum spectrum.</li>
+            <li><b>Dodecahedral proxy.</b> The dodecahedron is a flat proxy for the spherical fundamental domain. The 600-cell graph and the 120 icosians are exact; the spherical cell decomposition of <span class="m">S³/I*</span> is not drawn face by face.</li>
+            <li><b>Performance is hardware-dependent.</b> The 120 fps figure is a design target, not a measured guarantee on every device. Auto mode adapts and reports what it observes. High and Ultra were checked for appearance in the development environment; their frame rates were not validated there on a hardware GPU.</li>
+            <li><b>Archives are state records.</b> A saved run records the state, computed measurements, slice summary, render diagnostics, and log. It does not capture GPU pixels, random particle phases, or wall-clock timing for replay, and its format is versioned so that future changes can be detected.</li>
+            <li><b>Not peer reviewed.</b> This paper is a concept and design document shipped with the software. Its references point to the published literature, but the claims here have not gone through journal review.</li>
+          </ul>
+        </section>
+
+        <section id="conclusion">
+          <h2><span class="secnum">8</span>Conclusion</h2>
+          <p>
+            LightLab began with a practical question: what would a laboratory for knotted light and the Poincaré homology sphere look like if it were built for looking, touching, measuring, and automating at the same time? The answer in v1.0.0 is a browser instrument with ten real dimensions, six specimens, a computed geometric and topological core, an expressive layer that knows its name, and a deterministic door for agents. The trefoil on a phase plane, the 600-cell cage around a plasma orb, and the rose-coloured fiber knot with its polarization hoops are three views of the same idea: topology becomes clearer when you can move it.
+          </p>
+          <p>
+            The next steps are specific: benchmark real hardware, publish the results, tighten the numerical uncertainty, and connect measured data to the canonical specimens. If the lab helps a student see why a slice has six zeros, a reader reproduce a figure with one link, or a researcher compare a new field against a known knot without writing a renderer from scratch, it will have done its job. The goals are ambitious enough to be worth measuring, and the limits are clear enough to keep the measurements honest.
+          </p>
+        </section>
+
+        <section id="appendix-a" class="appendix">
+          <h2><span class="secnum">A</span>What is computed and what is illustrative</h2>
+          <div class="table-wrap">
+            <table>
+              <caption><b>Table A1.</b> Classification of every major layer in LightLab v1.0.0. The same table appears in the lab guide so that a viewer can check a feature against its status without opening this paper.</caption>
+              <thead>
+                <tr><th>Layer or value</th><th>Status</th><th>Basis</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Knot and link centerlines</td><td><span class="chip computed">Computed</span></td><td>Closed-form parameterisations, normalised and sampled</td></tr>
+                <tr><td>Tabulated invariants and protocols</td><td><span class="chip computed">Curated</span></td><td>Standard knot table values and lab protocol text</td></tr>
+                <tr><td>Crossings, writhe, linking, curvature</td><td><span class="chip computed">Computed</span></td><td>Numerical estimates from the sampled curves</td></tr>
+                <tr><td>Slice zeros and vortex charges</td><td><span class="chip computed">Computed</span></td><td>Bisection on curve–plane intersection; complex field pinned at zeros</td></tr>
+                <tr><td>120 icosians and 600-cell graph</td><td><span class="chip computed">Computed</span></td><td>Exact binary icosahedral group; 720 edges, degree 12</td></tr>
+                <tr><td>Geodesic images on <span class="m">S³</span></td><td><span class="chip computed">Computed</span></td><td>26 seeds × 120 group images, quaternion flow and 4D rotation</td></tr>
+                <tr><td>Phase colouring, flow particles, W lift</td><td><span class="chip mixed">Computed / expressive</span></td><td>Geometry and mapping are computational; colour and particle orbits are art-directed</td></tr>
+                <tr><td>Aurora sky, stars, bloom, grade</td><td><span class="chip art">Expressive</span></td><td>Atmosphere and tone, not a measurement</td></tr>
+                <tr><td>Dispersion ghosts, caustic veil</td><td><span class="chip art">Expressive</span></td><td>Named metaphors for spectrum and flow</td></tr>
+                <tr><td>Polarization hoops, OAM strands</td><td><span class="chip art">Schematic</span></td><td>Computed frames, illustrative markers</td></tr>
+                <tr><td>Plasma orb, aura, glass dodecahedron</td><td><span class="chip art">Expressive</span></td><td>Artistic motifs; the dodecahedron is a flat proxy</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="appendix-b" class="appendix">
+          <h2><span class="secnum">B</span>Agent session and run archive</h2>
+          <p>
+            The agent console and <code>window.lightlab</code> share one grammar. A compound command returns one line per action. The following session is representative; the exact measured values may differ slightly if sampling changes.
+          </p>
+          <pre class="codeblock"><code>&gt; open poincare; on w; set quality high; measure; snapshot
+Opened Poincaré homology sphere S³/I*.
+W · fourth spatial on.
+Quality set to High.
+Measurement complete: π₁ order 120, H₁ = 0, volume 0.16449, 600-cell 120 vertices / 720 edges, 120-image geodesic flow.
+Saved run → lightlab-poincare-2026-12-20T12-00-00-000Z.json</code></pre>
+          <p>
+            A saved archive has the following top-level fields. The format identifier is stable; fields may be added in later versions, and the version field records the lab release that produced the file.
+          </p>
+          <pre class="codeblock small"><code>{
+  "format": "lightlab/run@1",
+  "version": "1.0.0",
+  "date": "2026-12-20",
+  "createdAt": "2026-12-20T12:00:00.000Z",
+  "software": { "name": "LightLab", "version": "1.0.0", "generator": "browser WebGL lab" },
+  "specimen": { "id": "poincare", "name": "Poincaré homology sphere", "symbol": "S³/I*", "kind": "manifold", "invariants": { "...": "..." }, "protocol": "..." },
+  "state": {
+    "subject": "poincare", "playing": true,
+    "dimensions": { "x": true, "y": true, "z": true, "w": true, "t": true, "phase": false, "polarization": false, "spectrum": false, "oam": false, "topology": true },
+    "params": { "flow": 1, "turbulence": 0.22, "lift": 0.5, "sliceZ": 0, "oam": 3, "bloom": 1, "autoOrbit": true, "palette": 2 },
+    "quality": "high", "targetFps": 120
+  },
+  "activeDimensions": 6,
+  "measurement": { "kind": "manifold", "groupOrder": 120, "h1": 0, "volume": 0.16449340668482262, "skeleton": { "vertices": 120, "edges": 720 } },
+  "slice": null,
+  "render": { "fps": 0, "frameMs": 16.7, "effectiveQuality": "high", "dpr": 1, "displayHz": 60, "drawCalls": 27, "triangles": 20006, "glRenderer": "…", "glVersion": "…" },
+  "log": [ "…" ]
+}</code></pre>
+          <p>
+            For a vortex specimen, <code>slice</code> contains <code>{ zeroCount, chargeSum, sliceZ, fieldSize }</code> for the current plane. The <code>render</code> block is diagnostics, not a replay input: frame rate and draw calls legitimately differ between machines. To replay a run, restore <code>specimen.id</code>, <code>state</code>, and the ordered command script, then compare the numerical fields.
+          </p>
+        </section>
+
+        <section id="availability" class="small-section">
+          <h2 class="nonum">Data and code availability</h2>
+          <p>
+            The lab, tests, documentation, this paper's HTML, and its LaTeX source live in the same repository. Run <code>npm install</code>, then <code>npm run dev</code> for the lab, <code>npm test</code> for the headless checks, and <code>npm run build</code> for the static build. The LaTeX source is at <code>public/paper/LightLab.tex</code> and is served beside this page; compile it with a standard LaTeX installation and the three figure files in the same folder. No PDF is bundled.
+          </p>
+        </section>
+
+        <section id="references" class="references">
+          <h2 class="nonum">References</h2>
+          <ol class="ref-list">
+            <li>M. R. Dennis, R. P. King, B. Jack, K. O'Holleran, and M. J. Padgett, “Isolated optical vortex knots,” <i>Nature Physics</i> <b>6</b>, 118–121 (2010).</li>
+            <li>D. Tsvetkov, D. G. Pires, H. Barati Sedeh, and N. M. Litchinitser, “Sculpting isolated optical vortex knots on demand,” <i>Photonics Research</i> <b>13</b>(2), 527–540 (2025). DOI: <a href="https://doi.org/10.1364/PRJ.533264">10.1364/PRJ.533264</a>.</li>
+            <li>D. G. Pires, D. Tsvetkov, H. Barati Sedeh, N. Chandra, and N. M. Litchinitser, “Stability of optical knots in atmospheric turbulence,” <i>Nature Communications</i> <b>16</b> (2025). DOI: <a href="https://doi.org/10.1038/s41467-025-57827-1">10.1038/s41467-025-57827-1</a>.</li>
+            <li>Y. Qian, X. Ma, W. Zhang, L. Chen, and E. Karimi, “Three-Dimensional Optical Knots from Intensity Caustics,” <i>Physical Review Letters</i> <b>137</b>, 233802 (2026). DOI: <a href="https://doi.org/10.1103/mfzh-6ssx">10.1103/mfzh-6ssx</a>.</li>
+            <li>Y. Zhou <i>et al.</i>, “Spatiotemporally localized optical links and knots,” <i>Nature Communications</i> <b>17</b>, 6027 (2026). DOI: <a href="https://doi.org/10.1038/s41467-026-72774-1">10.1038/s41467-026-72774-1</a>.</li>
+            <li>Y. Zhou <i>et al.</i>, “Polarization-cloaked spatiotemporal topological knots,” arXiv:2611.29498 (2026). <a href="https://arxiv.org/abs/2611.29498">arxiv.org/abs/2611.29498</a>.</li>
+            <li>“Complex optical vortex knots,” arXiv:2407.19443 (2024). <a href="https://arxiv.org/abs/2407.19443">arxiv.org/abs/2407.19443</a>.</li>
+            <li>T. Jaouni, R. Ghobadi, and E. Karimi, “Field-matched mode sorter for optical vortex knots,” <i>Optics Express</i> <b>34</b>(22), 41205–41218 (2026). DOI: <a href="https://doi.org/10.1364/OE.612117">10.1364/OE.612117</a>.</li>
+            <li>T. Fu <i>et al.</i>, “Shaping the Hopf link and Trefoil knot in optical vortices by femtosecond laser-inscribed ultra-compact 3D devices,” <i>Chinese Optics Letters</i> <b>24</b>, 051301 (2026).</li>
+            <li>“Poincaré sphere analogue for optical vortex knots,” <i>Optics Letters</i> <b>47</b>(2), 313 (2022).</li>
+            <li>H. Poincaré, “Cinquième complément à l'analysis situs,” <i>Rendiconti del Circolo Matematico di Palermo</i> <b>18</b>, 45–110 (1904).</li>
+            <li>J. Stillwell, “The Story of the 120-Cell,” <i>Notices of the American Mathematical Society</i> <b>48</b>(1), 17–24 (2001).</li>
+            <li>G. Perelman, “The entropy formula for the Ricci flow and its geometric applications,” arXiv:math/0211159 (2002). <a href="https://arxiv.org/abs/math/0211159">arxiv.org/abs/math/0211159</a>.</li>
+          </ol>
+          <p class="ref-note">
+            Classic references on the Poincaré homology sphere and the 600-cell are included for context. The 2026 optical-knot references reflect the state of the field around the date of this version. Always check a current database for the latest record.
+          </p>
+        </section>
+
+        <footer class="paper-footer">
+          <a class="pill-link primary" href="./index.html"><span aria-hidden="true">←</span> Back to LightLab</a>
+          <a class="pill-link" href="./paper/LightLab.tex">Read the LaTeX source</a>
+          <p>LightLab v1.0.0 · Paper CC BY 4.0 · Code MIT · Concept paper, not peer reviewed.</p>
+        </footer>
+      </main>
+    </div>
+
+    <script type="module" src="/src/paper.js"></script>
+  </body>
+</html>
