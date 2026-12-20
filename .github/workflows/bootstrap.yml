@@ -1,0 +1,81 @@
+name: One-time seed and deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  seed:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Check source presence
+        id: check
+        run: |
+          if [ -f src/main.js ]; then
+            echo "seeded=yes" >> "$GITHUB_OUTPUT"
+          else
+            echo "seeded=no" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Fetch, verify, commit, and push project
+        if: steps.check.outputs.seeded == 'no'
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 5 --retry-delay 5 --max-time 180 \
+            -o /tmp/lightlab.tar.gz \
+            "https://tmpfiles.org/dl/1797805982.ffb0c46994848d70/wnAghJy5u2hj/lightlab.tar.gz"
+          echo "1dcb9f4035192be816372ea9e8b9647f4bc24c3a9e810e131516d49a5b048c8a  /tmp/lightlab.tar.gz" | sha256sum -c -
+          rm -rf /tmp/LightLab
+          tar -xzf /tmp/lightlab.tar.gz -C /tmp
+          cp -a /tmp/LightLab/. .
+          rm -f .github/workflows/bootstrap.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Import LightLab v1.0.0 source and assets"
+          git push origin HEAD:main
+
+  build:
+    needs: seed
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: main
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Install dependencies
+        run: npm ci
+      - name: Run headless checks
+        run: npm test
+      - name: Build static site
+        run: npm run build
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
